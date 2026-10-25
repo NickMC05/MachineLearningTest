@@ -269,7 +269,7 @@ MonoBehaviour:
     VectorActionDescriptions: []
     VectorActionSpaceType: 1
     hasUpgradedBrainParametersWithActionSpec: 1
-  m_Model: {fileID: 0}
+  m_Model: {fileID: 5022602860645237092, guid: bf4fc583531e3584389df0537466ded5, type: 3}
   m_InferenceDevice: 0
   m_BehaviorType: 0
   m_BehaviorName: MoveToGoal
@@ -295,7 +295,7 @@ MonoBehaviour:
   hasUpgradedFromAgentParameters: 1
   MaxStep: 1000
   targetTransform: {fileID: 1783604124507213611}
-  moveSpeed: 5
+  moveSpeed: 7
   winMaterial: {fileID: 2100000, guid: f96821bbefeea864b9b418af4b8615ac, type: 2}
   loseMaterial: {fileID: 2100000, guid: 4f1ef37ae953c484bbc5d5e4049147e5, type: 2}
   floorMeshRenderer: {fileID: 9178407201098403307}
@@ -432,7 +432,7 @@ GameObject:
   m_Component:
   - component: {fileID: 94396033428112182}
   m_Layer: 0
-  m_Name: Environment
+  m_Name: MoveToGoal
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
