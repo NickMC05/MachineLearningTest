@@ -1,350 +1,272 @@
-# MachineLearningTest --- Unity ML-Agents Setup
+# Unity ML-Agents — Move to Goal
 
-This project uses Unity ML-Agents to train an agent (Behavior Name:
-`MoveToGoal`) with Python on Windows.
+A Unity ML-Agents project that trains an agent to navigate toward a target using reinforcement learning. This README documents the Windows development environment, training workflow, and troubleshooting based on the latest terminal logs from October 25, 2026.
 
-## Tested environment
+## 1. Development Environment
 
-The setup below reflects the working environment shown in the project
-logs:
+**Project directory**
+```text
+C:\Users\Kurni\Documents\GitHub\MachineLearningTest
+```
 
--   **OS:** Windows 10
--   **Python:** 3.10.12 (Conda environment)
--   **Unity ML-Agents Python package:** `mlagents==1.1.0`
--   **Unity ML-Agents environment package:** `mlagents-envs==1.1.0`
--   **Unity package:** `com.unity.ml-agents` 4.1.0
--   **Communicator API:** 1.5.0
--   **PyTorch:** installed as an ML-Agents dependency
--   **Training port:** 5004 by default
+**Verified software versions**
 
-> **Important:** Use Python 3.10 for this setup. Do not use the Python
-> 3.14 virtual environment created during earlier experiments. ML-Agents
-> has version-specific dependencies, and mixing Python environments can
-> cause confusing import and compatibility errors.
+| Component | Version |
+|---|---|
+| Operating System | Windows |
+| Python | 3.10.12 |
+| ML-Agents | 1.1.0 |
+| ML-Agents Environments | 1.1.0 |
+| Unity ML-Agents package | 4.1.0 |
+| PyTorch | 2.8.0+cpu |
+| NumPy | 1.23.5 |
+| ONNX | 1.15.0 |
+| Protobuf | 3.20.3 |
+| Setuptools | 80.9.0 |
+| Communicator API | 1.5.0 |
 
-## 1. Install prerequisites
+The Python trainer uses CPU-based PyTorch in this environment.
 
-Install these first:
+## 2. Set Up the Python Environment
 
-1.  [Miniconda](https://docs.conda.io/projects/miniconda/en/latest/)
-2.  [Unity Hub](https://unity.com/download)
-3.  A Unity Editor version compatible with the project's
-    `ProjectSettings/ProjectVersion.txt`
-4.  Git, if cloning the repository
+Activate the Conda environment:
 
-Open **Anaconda Prompt** or **Miniconda Prompt** for the Python setup
-commands below.
-
-## 2. Create the Conda environment
-
-Run these commands from the prompt:
-
-``` bat
-conda create -n mlagents python=3.10.12 -y
+```bat
 conda activate mlagents
+```
+
+Verify Python and ML-Agents:
+
+```bat
 python --version
+python -m pip show mlagents
+python -m pip show mlagents-envs
 ```
 
-The version command should report Python 3.10.x.
+Verify the key machine-learning dependencies:
 
-Move to the project folder:
-
-``` bat
-cd C:\Users\Kurni\Documents\GitHub\MachineLearningTest
+```bat
+python -c "import torch, numpy, onnx, google.protobuf; print('Torch:', torch.__version__); print('NumPy:', numpy.__version__); print('ONNX:', onnx.__version__); print('Protobuf:', google.protobuf.__version__)"
 ```
 
-Use `python -m pip` rather than a bare `pip` command where possible.
-This helps ensure packages are installed into the active Conda
-environment.
+Expected versions from the latest verification:
 
-## 3. Install ML-Agents
-
-Install the Python package version that matches the project's Unity
-ML-Agents communication API:
-
-``` bat
-python -m pip install --upgrade pip
-python -m pip install mlagents==1.1.0
+```text
+Torch: 2.8.0+cpu
+NumPy: 1.23.5
+ONNX: 1.15.0
+Protobuf: 3.20.3
 ```
 
-The `mlagents==1.1.0` package installs `mlagents-envs==1.1.0` and its
-required Python dependencies, including PyTorch and ONNX.
+If you need to restore these verified dependency versions:
 
-Check the installed versions:
-
-``` bat
-python -c "import sys, mlagents, mlagents_envs, torch; print('Python:', sys.version); print('ML-Agents:', mlagents.__version__); print('ML-Agents Envs:', mlagents_envs.__version__); print('PyTorch:', torch.__version__)"
-mlagents-learn --help
+```bat
+python -m pip install torch==2.8.0
+python -m pip install numpy==1.23.5 onnx==1.15.0 protobuf==3.20.3
 ```
 
-If `mlagents-learn --help` displays usage information, the command-line
-trainer is available.
+After installing or changing dependencies, run the verification command again.
 
-### If `pkg_resources` is missing
+## 3. Unity Project Setup
 
-If the trainer fails with
-`ModuleNotFoundError: No module named 'pkg_resources'`, install a
-compatible Setuptools version inside the active environment:
+1. Open the project in Unity.
+2. Confirm that the Unity ML-Agents package is installed.
+3. Open the scene containing the `MoveToGoal` agent.
+4. Make sure the agent's Behavior Parameters and training environment are configured correctly.
+5. Ensure the behavior name matches the behavior reported by the trainer.
 
-``` bat
-python -m pip install --force-reinstall setuptools==80.9.0
-python -c "import pkg_resources; print('pkg_resources OK')"
-mlagents-learn --help
+The latest terminal logs reported the following behavior:
+
+```text
+MoveToGoal?team=0
 ```
 
-A `pkg_resources is deprecated` warning may still appear. It is a
-warning, not necessarily a training failure.
+The Unity environment reported package version `4.1.0` and Communicator API version `1.5.0`.
 
-### Avoid mixing Python installations
+## 4. Train the Agent
 
-Earlier experiments used Python 3.14 and a separate Python 3.9
-installation. Those environments produced dependency and protobuf
-errors. Before running commands, verify the active interpreter:
+From the project root, activate the Conda environment and run:
 
-``` bat
-where python
-where mlagents-learn
-python --version
-```
-
-The paths should point into the active Conda environment, typically:
-
-``` text
-C:\Users\Kurni\miniconda3\envs\mlagents\
-```
-
-If `mlagents-learn` points to a global Python installation, reactivate
-the environment and run it again. Do not install packages into the
-global Python by accident.
-
-## 4. Set up the Unity project
-
-1.  Open Unity Hub.
-2.  Choose **Add** or **Open** and select this repository's project
-    folder.
-3.  Open the project using the Unity Editor version recorded in
-    `ProjectSettings/ProjectVersion.txt`.
-4.  Wait for package resolution and scripts to finish compiling.
-5.  Open the training scene.
-6.  Select the Agent GameObject and inspect its **Behavior Parameters**
-    component.
-
-Verify the following:
-
--   **Behavior Name:** `MoveToGoal` (or the exact name used by your
-    Agent).
--   **Behavior Type:** `Default` when training with Python.
--   The Agent GameObject is active in the scene.
--   The Agent has the expected observations and action configuration.
--   The Agent can receive decisions (for example, through a
-    `Decision Requester` or explicit decision requests).
--   Goal and wall colliders and reward logic work as expected.
--   The Console has no runtime exceptions.
-
-The Unity package shown in the training log is `com.unity.ml-agents`
-4.1.0 and reports Communicator API 1.5.0. Keep the Unity package and
-Python packages compatible; do not upgrade one side independently
-without checking compatibility.
-
-## 5. Train the agent
-
-### Start training
-
-In Anaconda Prompt:
-
-``` bat
+```bat
 conda activate mlagents
-cd C:\Users\Kurni\Documents\GitHub\MachineLearningTest
-mlagents-learn --help
+mlagents-learn config/moveToGoal.yaml --force
 ```
 
-Find the trainer YAML configuration file in the repository. Then start
-the trainer using its actual path. For example, if the file is
-`config\MoveToGoal.yaml`:
+The `--force` flag allows the trainer to overwrite the existing results for the same run identifier.
 
-``` bat
-mlagents-learn config\MoveToGoal.yaml --run-id=MoveToGoal_01
+When the trainer displays a message indicating that it is waiting for the Unity environment:
+
+1. Start the configured Unity scene or its built executable.
+2. Wait for the Unity environment to connect to the Python trainer.
+3. Let the agent interact with the environment while training progresses.
+
+The configuration file used in the latest command is:
+
+```text
+config/moveToGoal.yaml
 ```
 
-If you do not have a custom YAML file, ML-Agents can use defaults, but a
-project-specific config is recommended so that hyperparameters and
-behavior names are explicit.
+Make sure the filename and capitalization match the actual file in your project.
 
-After the trainer prints that it is listening on port 5004:
+## 5. Latest Training Results — October 25, 2026
 
-1.  Return to the Unity Editor.
-2.  Open the correct training scene.
-3.  Press **Play**.
-4.  Watch the terminal for a connection message and training progress.
+The latest training session successfully connected to the Unity environment and began training.
 
-If the trainer reports that `MoveToGoal` is not specified in the YAML,
-make sure the YAML contains a matching behavior key. A mismatch can
-cause ML-Agents to use default settings.
+| Training steps | Mean reward |
+|---:|---:|
+| 10,000 | 0.636 |
+| 20,000 | 0.925 |
 
-### Example minimal trainer configuration
+The mean reward increased between these checkpoints, suggesting that the agent was improving on the task during this run. These two measurements alone do not establish that training had converged.
 
-If you need a starting point, create `config\MoveToGoal.yaml` with the
-following configuration. Adjust the batch and buffer sizes if needed for
-your observation/action setup.
+### ONNX Model Export
 
-``` yaml
-behaviors:
-  MoveToGoal:
-    trainer_type: ppo
-    hyperparameters:
-      batch_size: 1024
-      buffer_size: 10240
-      learning_rate: 0.0003
-      beta: 0.005
-      epsilon: 0.2
-      lambd: 0.95
-      num_epoch: 3
-    network_settings:
-      normalize: false
-      hidden_units: 128
-      num_layers: 2
-    reward_signals:
-      extrinsic:
-        gamma: 0.99
-        strength: 1.0
-    max_steps: 500000
-    time_horizon: 64
-    summary_freq: 50000
+The trainer successfully exported the trained model before the session encountered a Unity communication timeout.
+
+Generated model paths:
+
+```text
+results\ppo\MoveToGoal\MoveToGoal-24924.onnx
+results\ppo\MoveToGoal.onnx
 ```
 
-The behavior key (`MoveToGoal`) must match the Agent's **Behavior Name**
-exactly.
+The exported ONNX model can be used for inference in Unity, subject to confirming that the model is compatible with the project's inference setup.
 
-## 6. View training progress
+### Training Timeout
 
-Training results are usually written under:
+After the model was exported, the trainer reported:
 
-``` text
-results\<run-id>\
+```text
+UnityTimeOutException: The Unity environment took too long to respond
 ```
 
-For example:
+The Unity communicator exited before the training session finished normally.
 
-``` text
-results\MoveToGoal_01\
-```
+This means that **ONNX export succeeded, but the training session ended with a communication timeout**. The logs do not establish the exact cause of the timeout.
 
-Look for exported `.onnx` model files and checkpoint files. Exact file
-names depend on the run ID and behavior name.
+## 6. Using TensorBoard
 
-To view TensorBoard metrics, open a second Anaconda Prompt and run:
+ML-Agents training statistics can be inspected with TensorBoard:
 
-``` bat
-conda activate mlagents
-cd C:\Users\Kurni\Documents\GitHub\MachineLearningTest
+```bat
 tensorboard --logdir results
 ```
 
-Then open <http://localhost:6006> in a browser. Look at the environment
-reward metrics to assess whether learning is improving.
+Open the local address printed by TensorBoard in your browser.
 
-## 7. Use the trained model in Unity
+Useful metrics to inspect include:
 
-1.  Locate the exported `.onnx` file under the run's results folder.
-2.  Copy it into a folder inside the Unity project's `Assets`, for
-    example `Assets/ML-Agents/Models/`.
-3.  Select the Agent GameObject.
-4.  In **Behavior Parameters**, assign the model to the **Model** field.
-5.  Set **Behavior Type** to `Inference Only` to test the trained policy
-    without the Python trainer.
-6.  Press **Play** and verify the agent's movement and reward behavior.
+- **Cumulative reward / mean reward:** whether the agent is improving.
+- **Episode length:** how many steps the agent takes per episode.
+- **Policy and value losses:** training diagnostics, interpreted alongside reward and environment behavior.
 
-The observation and action specifications in Unity must match those used
-during training.
+Use the available metrics and actual training logs to determine whether the agent has learned a reliable policy.
+
+## 7. Using the Trained Model in Unity
+
+After training, locate the exported model:
+
+```text
+results\ppo\MoveToGoal.onnx
+```
+
+To test the trained policy:
+
+1. Open the Unity project.
+2. Locate the agent's Behavior Parameters component.
+3. Assign the exported ONNX model to the model field.
+4. Configure the behavior to use inference rather than requiring an active Python trainer.
+5. Run the scene and observe whether the agent moves toward the target.
+
+Test the model in the actual environment before assuming that it has learned the desired behavior. Check its performance across multiple episodes and starting positions.
 
 ## 8. Troubleshooting
 
-### `UnityTimeOutException: The Unity environment took too long to respond`
+### A. `pkg_resources` Deprecation Warning
 
-The trainer connected, but Unity later stopped responding or
-disconnected. Check:
+The terminal reported a warning that `pkg_resources` is deprecated.
 
--   Unity Editor is still running and the correct scene is in Play mode.
--   **Behavior Type** is `Default` during training.
--   Unity Console has no exceptions.
--   The Agent and its scene objects are active.
--   `OnEpisodeBegin()`, observation collection, action handling, and
-    trigger/collision callbacks do not contain blocking or endless
-    loops.
--   The environment resets correctly after `EndEpisode()`.
--   The Unity and Python ML-Agents versions are compatible.
+This warning is not necessarily fatal and did not prevent the latest training session from starting. Avoid changing package versions solely to suppress the warning unless a real compatibility problem occurs.
 
-The logs previously showed training reaching 100,000 steps before the
-communicator exited. That indicates training had started, but it does
-not guarantee a final model was exported.
+### B. ONNX Export Error: `No module named 'onnxscript'`
 
-### `ModuleNotFoundError: No module named 'onnxscript'`
+An earlier training attempt failed during ONNX export with:
 
-Install the missing exporter dependency in the active environment:
-
-``` bat
-python -m pip install onnxscript
+```text
+ModuleNotFoundError: No module named 'onnxscript'
 ```
 
-Then rerun training or export again as appropriate. First check whether
-a model or checkpoint already exists under `results`.
+Installing `onnxscript` led to dependency changes and conflicts, including changes to NumPy, ONNX, and Protobuf.
 
-### `Descriptors cannot be created directly`
+The environment was subsequently restored to the verified versions listed in Section 1, and PyTorch was changed to `2.8.0`. The latest logs then confirmed successful ONNX export.
 
-This usually indicates a protobuf compatibility issue with an older
-ML-Agents installation. Avoid using the old `mlagents==0.30.0`
-environment for this project. Activate the Python 3.10 Conda environment
-and install the matching `mlagents==1.1.0` dependencies there.
+**Recommended approach:** preserve the working dependency versions and verify the exported model before installing additional packages. Do not assume that installing the newest version of a dependency will be compatible with the rest of the environment.
 
-### Agent does not move
+### C. Unity Environment Timeout
 
-A successful trainer connection does not automatically make the Agent
-move. Check that:
+If you encounter:
 
--   `OnActionReceived()` applies the actions to movement.
--   `CollectObservations()` supplies useful observations.
--   The Action Spec in Behavior Parameters matches the code.
--   Rewards are given for meaningful outcomes.
--   The Agent receives decisions regularly.
--   The model is assigned when testing in inference mode.
+```text
+UnityTimeOutException: The Unity environment took too long to respond
+```
 
-### Training starts but rewards remain flat
+Try the following:
 
-Check that rewards are actually being assigned and that the Agent can
-reach the goal. Confirm that trigger callbacks fire, object names/tags
-match, and the episode resets to a valid starting state.
+1. Confirm that the Unity environment is still running and responsive.
+2. Check the Unity Editor Console for exceptions or repeated errors.
+3. Check whether the environment is blocked, paused, or taking too long to process a step.
+4. Confirm that the Python trainer and Unity environment use compatible ML-Agents package and Communicator API versions.
+5. Restart the environment and trainer, then run a shorter test to determine whether the timeout recurs.
 
-## 9. Useful commands
+Because the latest run exported its model before the timeout, check whether the model files exist before rerunning training.
 
-``` bat
+### D. Dependency Version Conflicts
+
+If the trainer stops working after installing a package, check the installed versions:
+
+```bat
+python -m pip check
+python -m pip show torch numpy onnx protobuf mlagents mlagents-envs
+```
+
+Compare the results with the verified environment versions in Section 1. Avoid upgrading several interdependent packages at once.
+
+## 9. Useful Commands
+
+```bat
 :: Activate the environment
 conda activate mlagents
 
-:: Confirm interpreter and package paths
-where python
-where mlagents-learn
+:: Check Python
 python --version
 
-:: Check installed packages
-python -m pip show mlagents mlagents-envs torch protobuf grpcio
+:: Check installed ML-Agents packages
+python -m pip show mlagents mlagents-envs
 
-:: Test the trainer command
-mlagents-learn --help
+:: Check dependency consistency
+python -m pip check
 
-:: Start training (replace the config path if necessary)
-mlagents-learn config\MoveToGoal.yaml --run-id=MoveToGoal_01
+:: Verify machine-learning dependencies
+python -c "import torch, numpy, onnx, google.protobuf; print(torch.__version__, numpy.__version__, onnx.__version__, google.protobuf.__version__)"
+
+:: Start training
+mlagents-learn config/moveToGoal.yaml --force
 
 :: View training metrics
 tensorboard --logdir results
 ```
 
-## Notes
+## 10. Current Status
 
--   Do not commit the Conda environment or Python virtual environment
-    folders (`venv/`, `.venv/`).
--   Training output under `results/` may be large; keep the exported
-    model and checkpoints you need.
--   Keep the Python environment dedicated to this project to avoid
-    dependency conflicts.
--   The README's example config assumes the behavior name is
-    `MoveToGoal`; update it if the Agent uses a different name.
+As of October 25, 2026:
+
+- [x] Python trainer configured in the `mlagents` Conda environment.
+- [x] Unity environment connected to the trainer.
+- [x] Training reached at least 20,000 steps.
+- [x] Mean reward increased from `0.636` at 10,000 steps to `0.925` at 20,000 steps.
+- [x] ONNX model export succeeded.
+- [ ] Investigate the Unity communication timeout.
+- [ ] Verify model inference in Unity.
+- [ ] Run additional training and evaluate the policy across multiple episodes.
+
+**Next step:** test `results\ppo\MoveToGoal.onnx` in Unity. If inference works, investigate the timeout separately rather than discarding the exported model or unnecessarily reinstalling the working dependencies.
