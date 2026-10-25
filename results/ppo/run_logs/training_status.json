@@ -1,23 +1,23 @@
 {
-    "MoveToGoal": {
+    "DriveToFinishLine": {
         "checkpoints": [
             {
-                "steps": 24924,
-                "file_path": "results\\ppo\\MoveToGoal\\MoveToGoal-24924.onnx",
-                "reward": 0.9812500178813934,
-                "creation_time": 1792925588.9788823,
+                "steps": 26437,
+                "file_path": "results\\ppo\\DriveToFinishLine\\DriveToFinishLine-26437.onnx",
+                "reward": 0.5582089655434908,
+                "creation_time": 1792942686.8399863,
                 "auxillary_file_paths": [
-                    "results\\ppo\\MoveToGoal\\MoveToGoal-24924.pt"
+                    "results\\ppo\\DriveToFinishLine\\DriveToFinishLine-26437.pt"
                 ]
             }
         ],
         "final_checkpoint": {
-            "steps": 24924,
-            "file_path": "results\\ppo\\MoveToGoal.onnx",
-            "reward": 0.9812500178813934,
-            "creation_time": 1792925588.9788823,
+            "steps": 26437,
+            "file_path": "results\\ppo\\DriveToFinishLine.onnx",
+            "reward": 0.5582089655434908,
+            "creation_time": 1792942686.8399863,
             "auxillary_file_paths": [
-                "results\\ppo\\MoveToGoal\\MoveToGoal-24924.pt"
+                "results\\ppo\\DriveToFinishLine\\DriveToFinishLine-26437.pt"
             ]
         }
     },
